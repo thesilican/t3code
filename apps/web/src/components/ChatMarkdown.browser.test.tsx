@@ -9,6 +9,7 @@ import { act, render } from "../../test/render";
 import "../index.css";
 
 import { filesystemEnvironment } from "../state/filesystem";
+import { isMacPlatform } from "../lib/utils";
 import {
   hostRightPanel,
   selectActiveRightPanelSurface,
@@ -610,6 +611,15 @@ describe("ChatMarkdown streaming", () => {
 });
 
 describe("ChatMarkdown workspace file opens", () => {
+  // A plain click opens the external editor, so these clicks target the file panel
+  const panelClick = (link: Element) =>
+    link.dispatchEvent(
+      new MouseEvent("click", {
+        bubbles: true,
+        cancelable: true,
+        [isMacPlatform(navigator.platform) ? "metaKey" : "ctrlKey"]: true,
+      }),
+    );
   const threadRef = {
     environmentId: EnvironmentId.make("workspace"),
     threadId: ThreadId.make("thread"),
@@ -640,7 +650,7 @@ describe("ChatMarkdown workspace file opens", () => {
     expect(workspaceSearch).toHaveBeenCalledOnce();
     expect(openFile).not.toHaveBeenCalled();
 
-    await act(async () => other!.click());
+    await act(async () => panelClick(other!));
     await act(async () => resolvePending(result));
 
     expect(openFile).toHaveBeenCalledExactlyOnceWith(threadRef, "/elsewhere/b.md", 9);
@@ -657,7 +667,7 @@ describe("ChatMarkdown workspace file opens", () => {
       cwd: "/repo-a",
       threadRef: scratchThread,
     });
-    await act(async () => screen.container.querySelector("a")!.click());
+    await act(async () => panelClick(screen.container.querySelector("a")!));
 
     await vi.waitFor(() =>
       expect(openFile).toHaveBeenCalledExactlyOnceWith(
@@ -723,10 +733,10 @@ describe("ChatMarkdown workspace file opens", () => {
       </>,
     );
     const [cited, otherLink] = screen.container.querySelectorAll("a");
-    await act(async () => cited!.click());
+    await act(async () => panelClick(cited!));
     expect(workspaceSearch).toHaveBeenCalledOnce();
     if (action === "open a link in another panel") {
-      await act(async () => otherLink!.click());
+      await act(async () => panelClick(otherLink!));
     } else {
       unhost();
     }
