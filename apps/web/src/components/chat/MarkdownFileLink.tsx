@@ -366,7 +366,7 @@ export const MarkdownFileLink = memo(function MarkdownFileLink({
       onClick={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        if (onOpen && shouldOpenMarkdownFileLinkInEditor(event)) {
+        if (onOpen && !shouldOpenMarkdownFileLinkInEditor(event)) {
           handleOpenInEditor();
           return;
         }
